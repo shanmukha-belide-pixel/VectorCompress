@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+.local
+__pycache__
+*.pyc
+tests
+docs
+VectorCompress.pyw
+*.md
+LICENSE

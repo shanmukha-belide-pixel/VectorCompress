@@ -72,7 +72,55 @@ let I,
   waiting = null,
   ack = null,
   timer;
+const isStandaloneWeb =
+  parent === window && /^https?:$/.test(location.protocol);
+const standaloneSession = (() => {
+  try {
+    let id = sessionStorage.getItem("vc-session-id");
+    if (!id) {
+      id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      sessionStorage.setItem("vc-session-id", id);
+    }
+    return id;
+  } catch {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  }
+})();
+function dispatchRender(args) {
+  window.dispatchEvent(
+    new MessageEvent("message", {
+      source: window,
+      data: { type: "streamlit:render", args },
+    }),
+  );
+}
 function post(type, params = {}) {
+  if (isStandaloneWeb) {
+    if (type !== "componentReady" && type !== "setComponentValue") return;
+    const ev = type === "setComponentValue" ? params.value : null;
+    fetch("/api/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: standaloneSession, event: ev }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then((args) => dispatchRender(args))
+      .catch(() => {
+        if (ev) {
+          dispatchRender({
+            live_url: "",
+            info: I,
+            current: C,
+            reply: { error: "Could not reach the server. Please try again." },
+            ack: ev.id,
+          });
+        }
+      });
+    return;
+  }
   parent.postMessage(
     { isStreamlitMessage: true, type: "streamlit:" + type, ...params },
     "*",
@@ -551,7 +599,7 @@ function recommend(error="") {
     `${error?'<div class="note" role="alert">'+esc(error)+'</div>':''}<p>Search up to 14 ranks that meet your energy, ratio and memory limits. Choose the first that also meets your quality targets.</p><form class="stack" onsubmit="event.preventDefault();send('recommend',Object.fromEntries(new FormData(this)),'Checking quality targets…')"><div class="grid">${fields.map(([key, label, v, lo, hi]) => `<label><span>${label}</span><input type="number" step="any" required name="${key}" value="${esc(constraints[key]??v)}" min="${lo}" max="${hi}"></label>`).join("")}</div><button class="primary">Find and apply rank</button></form>`,
   );
 }
-if (parent === window) {
+if (parent === window && !isStandaloneWeb) {
   // The component requires the Python backend even when opened from disk.
   document.getElementById("rail").hidden = true;
   document.getElementById("rail").style.display = "none";

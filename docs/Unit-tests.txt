@@ -1,5 +1,6 @@
 test_best_score_and_ties (test_challenge.LeagueTests.test_best_score_and_ties) ... ok
 test_equal_deals (test_challenge.LeagueTests.test_equal_deals) ... ok
+test_questions_and_answers_match_displayed_pixels (test_challenge.LeagueTests.test_questions_and_answers_match_displayed_pixels) ... ok
 test_server_grading_and_timeout (test_challenge.LeagueTests.test_server_grading_and_timeout) ... ok
 test_simultaneous_players (test_challenge.LeagueTests.test_simultaneous_players) ... ok
 test_subtle_pairs (test_challenge.LeagueTests.test_subtle_pairs) ... ok
@@ -27,6 +28,6 @@ test_invite_requires_ready_link (test_online.OnlineTests.test_invite_requires_re
 test_public_player_and_origin_checks (test_online.OnlineTests.test_public_player_and_origin_checks) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 8.634s
+Ran 28 tests in 8.048s
 
 OK

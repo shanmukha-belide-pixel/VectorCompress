@@ -50,6 +50,12 @@ class LiveTests(unittest.TestCase):
         for i in range(10):
             for j,pid in enumerate((self.a,self.b)):
                 player = self.room.players[pid]
+                state = self.request("state", 8+3*i+j, pid=pid)
+                card = self.room.deal["cards"][i]
+                self.assertEqual(state["question"],card["question"])
+                order = -1 if player["flips"][i] else 1
+                self.assertEqual(state["images"],card["paths"][::order])
+                self.assertEqual(state["focus"],card["focus"][::order] if card["focus"] else None)
                 answer = self.room.key["answers"][i]
                 if player["flips"][i]:
                     answer = "B" if answer=="A" else "A"

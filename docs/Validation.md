@@ -52,3 +52,8 @@ The home page had no horizontal overflow at 320, 390, 768, 980, 985, 1100 and 13
 ## Mobile data mode
 
 Two Chrome sessions at phone viewport sizes joined the same temporary HTTPS address decoded from a QR. Both sessions reloaded, submitted votes on ten different rounds and reached the final leaderboard. The test waited for both photos to be available before each choice. It checked the host-only controls and private files were unavailable through the public player endpoint, then ended the room. Testing used the public Cloudflare endpoint from one computer. No physical handset or cellular carrier was tested. The 32-client simulation above covered local play only.
+
+
+## Host button regression
+
+A Chrome check held the saved scores request open and selected Host live game immediately. A separate attempt let the request time out, then selected Same Wi-Fi only. Both host panels opened. The solo challenge also passed. In an online check, a test player joined through the decoded public QR URL, enabled Start together, then left before the game began.

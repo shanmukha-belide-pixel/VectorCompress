@@ -69,3 +69,5 @@ def build():
 
 if __name__=="__main__":
     build()
+    from build_questions import build as build_questions
+    build_questions()

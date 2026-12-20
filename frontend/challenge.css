@@ -37,6 +37,9 @@ dialog.wide.blindDialog{width:min(95vw,940px);max-width:95vw}
 #hostLive:hover{border-color:var(--violet)}
 dialog.wide.liveShell{width:min(98vw,1500px);height:97dvh;max-width:98vw;max-height:97dvh;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:18px}
 .liveShell iframe{display:block;border:0;width:100%;height:calc(100% - 54px)}
+.hostStart{position:absolute;inset:54px 0 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:25px;text-align:center;background:var(--paper);z-index:2}
+.hostStart strong{font-size:22px}.hostStart>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hostStart a{color:var(--violet)}
 .liveBar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 16px;border-bottom:1px solid var(--line)}
 .liveBar small{color:var(--muted);text-align:center;font-size:12px}
 .liveBar button,.liveBar a{white-space:nowrap;font-size:13px;display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;color:var(--violet);background:none;border:0;padding:0}

@@ -44,8 +44,8 @@ function home(){
     </div></div>
     <div class="frontWidth underFold">
       <section class="challengePromo">
-        <div class="promoText"><div class="overline">${icon("gamepad-2")} Class challenge</div><h2>Spot the original</h2>
-        <p>10 rounds &nbsp; / &nbsp; 15 seconds each &nbsp; / &nbsp; Live leaderboard</p></div>
+        <div class="promoText"><div class="overline">${icon("gamepad-2")} Class challenge</div><h2>Pixel Challenge</h2>
+        <p>10 visual questions &nbsp; / &nbsp; 15 seconds each &nbsp; / &nbsp; Live leaderboard</p></div>
         <button onclick="beginChallenge()">Start challenge ${icon("arrow-right")}</button>
       </section>
       <div class="discoverHeading"><h2>Explore the mathematics</h2><button class="link" onclick="guide()">${icon("book-open")} Quick guide</button></div>

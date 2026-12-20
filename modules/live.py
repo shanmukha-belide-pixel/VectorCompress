@@ -156,6 +156,8 @@ class Room:
             raise ValueError("That action is unavailable.")
         state=dict(code=self.code,phase=self.phase,game=self.game,round=self.index,
                    remaining=max(0,round((self.until-now)*1000)),rows=self.rows())
+        if self.phase in ("play","pause"):
+            state["question"]=self.deal["cards"][self.index]["question"]
         if p:
             state.update(pid=pid,name=p["name"],choice=p["choice"])
             # Send the current and upcoming pairs early so phones can cache them.
@@ -164,6 +166,8 @@ class Room:
                 return files[::-1] if p["flips"][i] else files
             if self.index<league.ROUNDS:
                 state["images"]=paths(self.index)
+                focus=self.deal["cards"][self.index]["focus"]
+                state["focus"]=focus[::-1] if focus and p["flips"][self.index] else focus
                 if self.index+1<league.ROUNDS:
                     state["preload"]=paths(self.index+1)
         return state
@@ -350,7 +354,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 return self.send_error(400)
         name=name or "live.html"
-        if name not in FILES and not re.fullmatch(r"league/scene[0-9]{2}-[01][.]png",name):
+        if name not in FILES and not re.fullmatch(r"league/scene[0-9]{2}-[012][.]png",name):
             return self.send_error(404)
         file=FRONT/name
         if not file.is_file():

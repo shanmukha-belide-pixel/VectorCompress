@@ -64,6 +64,41 @@ class BrowserChecks(unittest.TestCase):
                     self.assertLessEqual(abs(y-maximum),1)
                     self.assertLessEqual(overflow,1)
 
+    def test_host_while_scores_stalled(self):
+        """Neither a delayed score request nor a failed one can block hosting."""
+        self.open_page(0)
+        find = self.frame.locator
+        pending = []
+        def hold(route):
+            pending.append(route)
+        def fake_host(route):
+            route.fulfill(content_type="text/html", body="""<main>Host ready</main>
+                <script>parent.postMessage({type:'classroom-ready'}, '*')</script>""")
+        # Exercise the actual lobby without starting a public room during the suite.
+        self.page.route("**/best?*", hold)
+        self.page.route("**/?code=*&access=*&theme=*", fake_host)
+        try:
+            find(".classEntry").click()
+            find("#hostLive").wait_for()
+            self.assertIn("Loading scores",find("#boardRows").inner_text())
+            find("#hostLive").click(timeout=2500)
+            self.frame.frame_locator('iframe[title="Live classroom"]').get_by_text("Host ready").wait_for(timeout=4000)
+            find(".hostStart").wait_for(state="hidden",timeout=2500)
+            self.assertTrue(pending)
+            find(".liveBar button").click()
+            find("dialog").wait_for(state="hidden")
+            find(".classEntry").click()
+            self.frame.get_by_text("Retry scores",exact=True).wait_for(timeout=8000)
+            find(".localOnly").click(timeout=2500)
+            find(".liveBar button").click()
+        finally:
+            self.page.unroute("**/best?*",hold)
+            self.page.unroute("**/?code=*&access=*&theme=*",fake_host)
+            # The lobby has already aborted these fetches on timeout or host entry.
+            pending.clear()
+            if find("dialog[open]").count():
+                self.page.keyboard.press("Escape")
+
     def test_keyboard(self):
         self.open_page(1)
         for key, end in [("End",True),("Home",False),("PageDown",True),("PageUp",False)]:
@@ -135,8 +170,13 @@ class BrowserChecks(unittest.TestCase):
         find("#roomCode").fill("QA"+uuid4().hex[:9])
         find("#startMatch").click()
         scenes=set()
+        questions=set()
         for index in range(10):
             find(".candidate:enabled").first.wait_for()
+            question=find(".roundTools h3").inner_text()
+            self.assertTrue(question.strip())
+            self.assertNotIn(question,questions)
+            questions.add(question)
             self.assertIn(f"Round {index+1} / 10",find(".matchInfo").inner_text())
             self.assertIn("s",find("#timeLeft").inner_text())
             paths=[img.get_attribute("src") for img in find(".candidate img").all()]

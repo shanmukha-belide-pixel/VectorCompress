@@ -144,7 +144,7 @@ function send(action, data = {}, message = "Computing…") {
 window.addEventListener("message", (e) => {
   if (e.source !== parent || e.data.type !== "streamlit:render") return;
   const a = e.data.args;
-  liveURL=a.live_url||"";
+  if(a.live_url)liveURL=a.live_url;
   if (a.ack === ack || (waiting && a.ack !== waiting.id)) return;
   ack = a.ack;
   const action = waiting?.action,
@@ -282,7 +282,7 @@ function render() {
   $("aside").innerHTML =
     `<button class="brand" onclick="go(0)" title="VectorCompress home">${identity}</button>
  <nav>${names.map((n, i) => (i == 0 ? "<small>WORKSPACE</small>" : i == 5 ? "<small>RESOURCES</small>" : "") + `<button class="${page === i ? "active" : ""}" onclick="go(${i})">${icon(pics[i])}${n}</button>`).join("")}</nav>
- <button class="blindLink" onclick="beginChallenge()">${icon("scan-eye")} Spot the original</button>
+ <button class="blindLink" onclick="beginChallenge()">${icon("scan-eye")} Pixel Challenge</button>
  <div class="mesh">${mesh()}</div><div class="local"><span class="ico">${icon("shield-check")}</span><div>Local processing<small>Images stay on this device</small></div></div>`;
   drawHeader();
   const actions = `<div class="tools"><button onclick="upload()">${icon("upload")} Upload image</button><button class="primary" onclick="exportsMenu()">${icon("download")} Export ${icon("chevron-down")}</button></div>`;

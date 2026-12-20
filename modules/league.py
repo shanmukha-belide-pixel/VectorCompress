@@ -12,6 +12,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DATABASE = Path(os.environ.get("VECTORCOMPRESS_DB", ROOT / ".local" / "scores.sqlite3"))
 ROUNDS = 10
 LIMIT = 15_000
+QUESTIONS = {
+    "compressed": "Which photo was compressed with SVD?",
+    "layers": "Which version uses more SVD layers?",
+    "storage": "Which needs less space for its SVD factors?",
+    "sharp": "Which crop has sharper edges?",
+    "light": "Which crop is brighter overall?",
+    "shadows": "Which crop has more deep shadows?",
+    "contrast": "Which crop has stronger contrast?",
+    "color": "Which crop is more colorful?",
+    "red": "Which crop looks warmer (more red than blue)?",
+    "edges": "Which has stronger horizontal edges?",
+}
 
 
 def room_code(value):
@@ -48,18 +60,45 @@ def leaderboard(code, entry=None, path=DATABASE, *, entries=()):
     return [dict(name=n, score=s, ms=t, place=p) for n,s,t,p in rows]
 
 
+def questions(code):
+    deck = json.loads((ROOT/"assets"/"league.json").read_text(encoding="utf8"))
+    stats = json.loads((ROOT/"assets"/"questions.json").read_text(encoding="utf8"))
+    # Classmates get the same tasks, even when playing separately.
+    rng = random.Random("class-v1:"+code)
+    photos = rng.sample(deck, ROUNDS)
+    for kind in ("color","red","shadows","edges","contrast","light","sharp",
+                 "compressed","layers","storage"):
+        if kind in ("compressed","layers","storage"):
+            photo = rng.choice(photos)
+            compressed = 1-photo["original"]
+            files = [0,1] if kind=="compressed" else [compressed,2]
+            target = compressed if kind=="compressed" else int(kind=="storage")
+            focus = None
+        else:
+            ranked = sorted(photos,key=lambda p:stats[p["key"]][kind]["margin"],reverse=True)
+            photo = rng.choice(ranked[:2])
+            metric = stats[photo["key"]][kind]
+            files, target, focus = [0,1],metric["winner"],metric["focus"]
+        photos.remove(photo)
+        yield photo,kind,files,target,focus
+
+
 def deal(code, name):
-    deck = json.loads((ROOT / "assets" / "league.json").read_text(encoding="utf8"))
-    # Keep the same set for the whole class. Shuffle order and sides per attempt.
-    photos = random.Random("class-v1:"+code).sample(deck, ROUNDS)
+    tasks = list(questions(code))
     rng = random.SystemRandom()
-    rng.shuffle(photos)
+    # Mix full-frame comparisons among the crop questions.
+    full, areas = tasks[-3:],tasks[:-3]
+    rng.shuffle(full)
+    rng.shuffle(areas)
+    for pos,task in zip((1,4,7),full):
+        areas.insert(pos+rng.randrange(2),task)
     cards, answers = [], []
-    for photo in photos:
+    for photo,kind,files,target,focus in areas:
         left = rng.randrange(2)
-        paths = [f'league/{photo["key"]}-{left ^ n}.png' for n in range(2)]
-        cards.append(dict(title=photo["title"], paths=paths))
-        answers.append("A" if left == photo["original"] else "B")
+        paths = [f'league/{photo["key"]}-{files[left ^ n]}.png' for n in range(2)]
+        cards.append(dict(title=photo["title"], paths=paths, question=QUESTIONS[kind],
+                          focus=[focus[left],focus[1-left]] if focus else None))
+        answers.append("A" if left == target else "B")
     token = uuid4().hex
     return (dict(id=token, code=code, name=name, answers=answers),
             dict(game=token, code=code, name=name, cards=cards, limit=LIMIT))

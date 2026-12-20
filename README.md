@@ -6,9 +6,9 @@ A local, seven-page Streamlit project about vector spaces, rank and truncated SV
 
 ## Start the local website
 
-On the original Windows computer, double-click **VectorCompress.pyw** in this folder. It uses the existing project environment and opens the site in your browser.
+Extract the entire ZIP. On Windows with Python 3.11 or 3.12 installed, double-click **Start VectorCompress.cmd**. The launcher sets up a local environment, installs the required packages on the first run and opens [VectorCompress](http://127.0.0.1:8531/). Keep the terminal open during play. Press Ctrl+C to stop the app.
 
-On another Windows computer, extract the ZIP and open PowerShell inside `image_compression_project`. With Python installed, run the following commands.
+For manual setup, open PowerShell inside `image_compression_project` and run the following commands.
 
 ```powershell
 python -m venv .venv
@@ -17,6 +17,12 @@ python -m venv .venv
 ```
 
 Open [VectorCompress](http://127.0.0.1:8521/) and keep the terminal open for the demonstration. Press Ctrl+C there to stop the server.
+
+## Pixel Challenge
+
+Each match has ten different questions. Choose the image that fits the prompt before the 15-second timer runs out. Some rounds ask you to compare details in two crops. Others compare full images reconstructed with different amounts of SVD data.
+
+The optional standalone server uses `vercel_server.py` and `Dockerfile.vercel`. It generates QR links on the website's own domain. Its live rooms need one persistent server process. Restarting the process clears rooms, and scores on temporary storage can disappear during deployment. Use the local launcher for a classroom demo if the hosting platform runs multiple independent copies.
 
 ## Classroom demonstration
 

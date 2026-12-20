@@ -4,15 +4,17 @@ import base64
 import json
 import mimetypes
 import os
+import re
 from pathlib import Path
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 import numpy as np
 from threadpoolctl import threadpool_limits
 
 from modules.league import handle as league_handle
+from modules import web_rooms
 from modules.studio import Studio
 from modules.svd_compression import decompose
 
@@ -30,6 +32,12 @@ mimetypes.add_type("application/javascript", ".js")
 _lock = threading.RLock()
 _svd_cache: OrderedDict[tuple, object] = OrderedDict()
 _sessions: OrderedDict[str, dict] = OrderedDict()
+ROOM_PATH = re.compile(r"/rooms/([a-zA-Z0-9_-]{14,32})/(events|best)?")
+
+
+def _owner(token):
+    with _lock:
+        return any(s["host"] == token for s in _sessions.values()) or web_rooms.active_host(token)
 
 
 def _cached_svd(shape, pixels: bytes):
@@ -60,7 +68,7 @@ def _get_session(session_id: str) -> dict:
             _sessions.move_to_end(session_id)
             return state
     model = _create_studio()
-    state = {"model": model, "last_id": "", "reply": {}}
+    state = {"model": model, "last_id": "", "reply": {}, "host": web_rooms.new_host()}
     with _lock:
         _sessions[session_id] = state
         _sessions.move_to_end(session_id)
@@ -97,7 +105,7 @@ def _handle_event(payload: dict) -> dict:
                 state["reply"] = {"error": msg[:200]}
         model: Studio = state["model"]
         return {
-            "live_url": "",
+            "live_url": "/rooms/" + state["host"] + "/",
             "info": model.info,
             "current": model.current,
             "reply": state["reply"],
@@ -114,12 +122,38 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        match = ROOM_PATH.fullmatch(path)
+        if match:
+            token, action = match.groups()
+            owner = _owner(token)
+            if owner and action == "best":
+                code = parse_qs(urlsplit(self.path).query).get("code", [""])[0]
+                try:
+                    self._send_json(200, web_rooms.scores(code))
+                except ValueError as exc:
+                    self._send_json(400, {"error": str(exc)})
+                return
+            page = None if action else web_rooms.page(token, owner)
+            if not page:
+                self.send_error(404, "Room closed. Scan the latest QR code.")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+            return
         if path in ("/health", "/_stcore/health"):
             raw = b"ok"
             self.send_response(200)
@@ -131,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
 
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
         target = (FRONTEND / rel).resolve()
-        if not str(target).startswith(str(FRONTEND.resolve())) or not target.is_file():
+        if not target.is_relative_to(FRONTEND.resolve()) or not target.is_file():
             self.send_response(404)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.end_headers()
@@ -152,7 +186,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path != "/api/event":
+        room = ROOM_PATH.fullmatch(path)
+        if path != "/api/event" and not (room and room[2]=="events"):
             self._send_json(404, {"error": "Not found"})
             return
         try:
@@ -160,13 +195,24 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self._send_json(400, {"error": "Invalid Content-Length"})
             return
-        if length < 0 or length > MAX_BODY:
+        if length < 0 or length > (2048 if room else MAX_BODY):
             self._send_json(413, {"error": "Payload too large"})
             return
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
             self._send_json(400, {"error": "Invalid JSON"})
+            return
+        if room:
+            origin = self.headers.get("Origin","")
+            if (origin not in ("https://"+self.headers["Host"],"http://"+self.headers["Host"])
+                    or self.headers.get_content_type()!="application/json" or not isinstance(payload,dict)):
+                self._send_json(403, {"error":"Invalid game request."})
+                return
+            try:
+                self._send_json(200, web_rooms.event(room[1],_owner(room[1]),payload,origin))
+            except ValueError as exc:
+                self._send_json(200, {"error":str(exc)})
             return
         try:
             response = _handle_event(payload)

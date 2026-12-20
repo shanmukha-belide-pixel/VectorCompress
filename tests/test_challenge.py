@@ -10,6 +10,7 @@ from PIL import Image
 from threadpoolctl import threadpool_limits
 
 from modules import league
+from build_questions import measure
 from modules.svd_compression import decompose, reconstruct, truncate
 from modules.quality_metrics import quality
 
@@ -40,8 +41,40 @@ class LeagueTests(unittest.TestCase):
                     self.assertGreaterEqual(q["ssim"],.95)
                     self.assertLess(q["ssim"],1)
                     self.assertGreaterEqual(q["psnr"],35)
-                    expected=reconstruct(truncate(decompose(a),p["k"]))
+                    svd=decompose(a)
+                    expected=reconstruct(truncate(svd,p["k"]))
                     np.testing.assert_allclose(b,expected,atol=1,rtol=0)
+                    lower=round(p["k"]*.78)
+                    c=pixels(p["key"],2)
+                    np.testing.assert_allclose(c,reconstruct(truncate(svd,lower)),atol=1,rtol=0)
+                    self.assertFalse(np.array_equal(b,c))
+
+    def test_questions_and_answers_match_displayed_pixels(self):
+        deck=json.loads((ROOT/"assets"/"league.json").read_text(encoding="utf8"))
+        originals={p["key"]:p["original"] for p in deck}
+        kinds={q:k for k,q in league.QUESTIONS.items()}
+        for code in ("CLASS","TEST","DEMO","TEAM"):
+            match,game=league.deal(code,"Ada")
+            self.assertEqual({c["question"] for c in game["cards"]},set(kinds))
+            self.assertEqual(len(kinds),10)
+            for answer,card in zip(match["answers"],game["cards"]):
+                kind=kinds[card["question"]]
+                sides=[int(Path(path).stem[-1]) for path in card["paths"]]
+                key=Path(card["paths"][0]).stem.split("-")[0]
+                if card["focus"]:
+                    scores=[]
+                    for path,(x,y) in zip(card["paths"],card["focus"]):
+                        with Image.open(ROOT/"frontend"/path) as image:
+                            w,h=image.width//2,image.height//2
+                            i,j=x*w//100,y*h//100
+                            crop=image.convert("RGB").crop((i,j,i+w,j+h))
+                            scores.append(measure(np.asarray(crop))[kind])
+                    self.assertNotEqual(*scores)
+                    self.assertEqual(answer,"A" if scores[0]>scores[1] else "B")
+                else:
+                    expected=2 if kind=="storage" else 1-originals[key]
+                    self.assertEqual(sides["AB".index(answer)],expected)
+                    self.assertEqual(set(sides),{0,1} if kind=="compressed" else {2,1-originals[key]})
 
     def test_equal_deals(self):
         def keys(name):

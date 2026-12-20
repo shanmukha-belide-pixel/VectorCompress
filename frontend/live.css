@@ -205,6 +205,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline-color:#29b88e}
 }
 @media(prefers-reduced-motion:no-preference){.banner,.welcome,.champion{animation:appear .23s ease-out}@keyframes appear{from{opacity:.7;transform:translateY(4px)}}}
 .setup{max-width:95%;display:grid;gap:15px;justify-items:center;margin:20px auto}
+.hostQuestion{font-size:clamp(18px,2vw,29px);margin:9px 0;max-width:100%;text-wrap:balance;color:var(--mint);line-height:1.22}
+.presenter .hostQuestion+.bigTimer{margin:1dvh 0}
+.play h2{text-wrap:balance}
+@media(max-width:720px) and (orientation:portrait){.play .cards button{width:min(100%,max(135px,calc(74dvh - 183px)))}}
 .setup .link{margin-top:10px}
 .spinner{display:block;width:56px;height:56px;border-radius:50%;border:4px solid #ffffff42;border-top-color:var(--mint);animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}

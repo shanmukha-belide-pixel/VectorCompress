@@ -1,0 +1,268 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>VectorCompress · Presentation and viva</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fc;color:#202640;font:16px/1.65 "Segoe UI",sans-serif}
+main{max-width:1000px;background:white;margin:auto;padding:0 clamp(18px,6vw,80px) 72px}
+header{padding:46px 0 30px;background:linear-gradient(125deg,#171b39,#3d267c);color:white}
+header div{max-width:1000px;margin:auto;padding:0 clamp(18px,6vw,80px)}
+header p{color:#d8d9ff;max-width:730px}header strong{color:#85ebef;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.14;margin:14px 0}
+h2,h3{line-height:1.33;break-after:avoid}h2{margin:0;padding-top:34px;margin-bottom:14px;color:#37218e;font-size:24px;letter-spacing:-.025em;border-top:1px solid #e6e7f1}
+h3{margin:26px 0 10px;font-size:19px}li,p{margin:0 0 13px;orphans:3;widows:3}ul,ol{margin:0 0 28px;padding-left:24px}li::marker{color:#6745df;font-weight:bold}
+pre,.formula{background:#f1efff;padding:17px;border-radius:8px;overflow:auto;font-size:14px;break-inside:avoid}
+.formula{margin:16px 0;font:italic 20px/1.7 Georgia;text-align:center;color:#452891}
+.scroll{overflow:auto;margin-bottom:22px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid #dddff0}th{background:#eae6ff;color:#382a76}tr:nth-child(even){background:#f7f9fe}tr{break-inside:avoid}td:first-child{font-weight:600}
+a{color:#5132c3;text-underline-offset:3px}.diagram{max-width:650px;margin:22px auto;text-align:center;break-inside:avoid}.diagram>div:not(.branches),.branches span{display:block;border-radius:8px;padding:11px;background:#efedff;color:#38268c;font-weight:600}.diagram small{font-weight:400}.diagram b{display:block;color:#6244e0;margin:4px}
+.branches{display:flex;gap:12px;margin-top:8px}.branches span{flex:1;background:#dff5f6;color:#0f5a66}
+@media print{body,header{background:white;color:#111}header strong,header p{color:#35277e}header,header div,main{padding:0}body{font-size:11pt}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;font-size:9pt}table{font-size:9pt}th,td{padding:6px}h2{padding-top:16px;font-size:15pt}h3{font-size:13pt}}
+</style></head>
+    <body><header><div><strong>VectorCompress &nbsp; / &nbsp; Linear algebra</strong><h1>Presentation and viva</h1><p>15-slide outline · Three-minute explanation · Five-minute live demonstration · 30 questions with answers</p></div></header><main><h2>A simple explanation</h2>
+<p>Imagine building the image by stacking transparent sheets. Each sheet contains one simple pattern made by multiplying a vertical list of numbers by a horizontal list. A weight controls its strength. SVD orders the sheets by weight. Store the two lists and one weight for each retained sheet. The first few often capture broad shading. Adding more helps recover fine details. The saving disappears if the lists and weights take more space than the original pixels.</p>
+<h2>Presentation outline</h2>
+<p>Each numbered item represents one slide. Use the listed visual to anchor the explanation.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Slide</th>
+  <th>Main point</th>
+  <th>Suggested visual or demonstration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01 · VectorCompress</td>
+  <td>Efficient Image Compression Using Vector Spaces, Basis Reduction and Singular Value Decomposition with Python</td>
+  <td>Alpine Lake beside the k = 58 result</td>
+</tr>
+<tr>
+  <td>02 · The problem</td>
+  <td>How much detail survives a smaller representation?</td>
+  <td>Crop the mountain texture at k = 1 and 58</td>
+</tr>
+<tr>
+  <td>03 · Project objectives</td>
+  <td>Choose rank, compare quality, measure real memory</td>
+  <td>Three test questions about rank, detail and bytes</td>
+</tr>
+<tr>
+  <td>04 · Pixels as matrices</td>
+  <td>Explain m rows, n columns and independent RGB channels</td>
+  <td>Upper-left pixel block from Analyzer</td>
+</tr>
+<tr>
+  <td>05 · Vector spaces</td>
+  <td>Addition, scaling and why bounded intensities fail closure</td>
+  <td>Double an intensity of 180</td>
+</tr>
+<tr>
+  <td>06 · Basis and dimension</td>
+  <td>A dependent vector adds no dimension</td>
+  <td>Lab plane with v₃ = v₁ + v₂</td>
+</tr>
+<tr>
+  <td>07 · SVD</td>
+  <td>Interpret U, Σ and Vᵀ, including their dimensions</td>
+  <td>Factor shapes from Visualizer</td>
+</tr>
+<tr>
+  <td>08 · Basis reduction</td>
+  <td>Rank-k truncation keeps the strongest weighted patterns</td>
+  <td>Sum of outer products and discarded energy</td>
+</tr>
+<tr>
+  <td>09 · Worked example</td>
+  <td>Explain the singular values 120, 80 and 30</td>
+  <td>Three 3 × 3 matrices at k = 1, 2, 3</td>
+</tr>
+<tr>
+  <td>10 · System design</td>
+  <td>Streamlit coordinates cached NumPy results and exports</td>
+  <td>Architecture diagram from report</td>
+</tr>
+<tr>
+  <td>11 · Selecting k</td>
+  <td>Contrast a manual choice, energy threshold and constrained search</td>
+  <td>Recommendation dialog with displayed limits</td>
+</tr>
+<tr>
+  <td>12 · Visual quality</td>
+  <td>Inspect residuals and compare MSE, PSNR and SSIM</td>
+  <td>Slider view and magnified forest crop</td>
+</tr>
+<tr>
+  <td>13 · Results</td>
+  <td>At k = 58 the scalar count falls 84.26%, memory falls 37.03%</td>
+  <td>Byte comparison chart and measured table</td>
+</tr>
+<tr>
+  <td>14 · Validation and limits</td>
+  <td>Show the archive round trip and the storage break-even point</td>
+  <td>Test summary and k = 115 result</td>
+</tr>
+<tr>
+  <td>15 · Conclusion</td>
+  <td>The best k depends on the intended budget and quality criterion</td>
+  <td>One rank recommendation, a future experiment and references [1–4] from the report</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Three-minute project explanation</h2>
+<h3>0:00–0:40 · The question</h3>
+<p>My project is VectorCompress. It asks how much of a photograph we can preserve when we describe it using fewer independent directions. The picture on screen is an alpine lake. Look at the broad colors of the sky and water, then at the fine texture of the trees. Those details respond differently when I reduce the number of patterns in the image. I want to measure the change and explain it using vector spaces, basis and dimension.</p>
+<h3>0:40–1:20 · The mathematics</h3>
+<p>A grayscale picture is a rectangular matrix. Every column is a vector whose length equals the height of the image. All linear combinations of the columns form a subspace. The number of independent directions needed to span it is called the rank. A color photograph gives us three such matrices. I use NumPy to factor each one into left singular vectors, singular values and right singular vectors. Each pair of vectors produces a simple image pattern. A singular value tells us the weight of that pattern.</p>
+<h3>1:20–2:00 · The experiment</h3>
+<p>The slider chooses how many patterns to retain in each channel. Starting with one gives a rough version. Moving the slider adds more patterns. The application computes the decomposition once and reuses it, so I can explore different ranks. The mathematics guarantees the smallest possible squared error for each chosen channel rank before pixel conversion. I then clip values into the valid range and round them for display. The difference image highlights the details we lost.</p>
+<h3>2:00–2:35 · What the measurements reveal</h3>
+<p>At rank 58, this example retains about 99.18 percent of squared energy. Its structural similarity is about 0.759. That gap matters because a lot of the energy comes from large bright regions. We can keep that brightness while losing texture. I use both visual comparison and numerical measures to decide whether the result is good enough.</p>
+<h3>2:35–3:00 · The conclusion</h3>
+<p>At this rank, the number of stored values falls by about 84 percent. Each factor value takes four bytes, so memory falls by only 37 percent. The final PNG or JPEG has its own encoded size. VectorCompress makes those distinctions visible and gives students a practical way to choose a basis size for a specific goal.</p>
+<h2>Five-minute live demonstration</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Time</th>
+  <th>Action</th>
+  <th>What to say or verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0:00–0:35</td>
+  <td>Open Compression Studio with Alpine Lake. Identify the source metadata.</td>
+  <td>The original is 1,672 × 941. The working image is 1,024 × 576. All quality measures use the same working reference.</td>
+</tr>
+<tr>
+  <td>0:35–1:05</td>
+  <td>Open Vector Space Analyzer. Switch between red and blue.</td>
+  <td>Each column has 576 entries. Each channel has 1,024 columns and rank 576. The columns must be dependent.</td>
+</tr>
+<tr>
+  <td>1:05–1:40</td>
+  <td>Open SVD Visualizer. Point to shapes, spectrum and energy.</td>
+  <td>Each component needs 576 + 1,024 + 1 values. Squared singular values determine retained energy.</td>
+</tr>
+<tr>
+  <td>1:40–2:20</td>
+  <td>In Studio choose Maximum compression, then Balanced. Drag the divider. Open Difference and expand.</td>
+  <td>Even k = 1 keeps 90.25% energy here. Compare the trees and water at k = 58. Error brightness is amplified fourfold.</td>
+</tr>
+<tr>
+  <td>2:20–2:55</td>
+  <td>Choose Auto energy and select 99%. Then open Recommend a rank.</td>
+  <td>For this sample, the first 99% rank is 48. The constrained search adds memory, ratio, PSNR and SSIM requirements.</td>
+</tr>
+<tr>
+  <td>2:55–3:35</td>
+  <td>Open Performance Analytics. Compare k = 58 and 115.</td>
+  <td>At 115 factors require more bytes than the raw array. Point out the independent encoded sizes and structural similarity trend.</td>
+</tr>
+<tr>
+  <td>3:35–4:10</td>
+  <td>In Math Learning Lab choose 3D plane, then 3 × 3 image. Set k to 2 and calculate.</td>
+  <td>The third plane vector is redundant. In the image example the remaining Frobenius error is exactly 30.</td>
+</tr>
+<tr>
+  <td>4:10–4:45</td>
+  <td>Return to Studio. Choose Balanced. Export the PNG and NPZ, then upload the saved NPZ.</td>
+  <td>The reconstructed image becomes a new reference. The discarded directions are absent from the archive.</td>
+</tr>
+<tr>
+  <td>4:45–5:00</td>
+  <td>Restore the sample through Upload image.</td>
+  <td>Rank controls detail, data type controls array bytes and the encoder controls file length. Invite questions.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Module 2 syllabus map</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Concept</th>
+  <th>Connection to image compression</th>
+  <th>Evidence in the app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Vector spaces and axioms</td>
+  <td>Real matrices satisfy the ten addition and scalar rules entry by entry. Bounded pixels fail closure.</td>
+  <td>Expand the vector space and valid pixel explanations in the lab.</td>
+</tr>
+<tr>
+  <td>Row and column vectors</td>
+  <td>An m × n channel has n columns in ℝᵐ and m rows in ℝⁿ.</td>
+  <td>Compare a source pixel block with the listed first row and column.</td>
+</tr>
+<tr>
+  <td>Linear combinations</td>
+  <td>Ax combines the columns with weights x. A reconstructed column is a combination of retained left singular vectors.</td>
+  <td>Edit coefficients and inspect the plotted sum.</td>
+</tr>
+<tr>
+  <td>Subspaces and span</td>
+  <td>Combinations of a fixed set contain zero and are closed under addition and scaling.</td>
+  <td>Rotate the plane example and confirm the sum remains in it.</td>
+</tr>
+<tr>
+  <td>Independence</td>
+  <td>A nonzero solution to Ax = 0 proves dependence. Numerical SVD uses a tolerance for small singular values.</td>
+  <td>Compare the two-dimensional example with the dependent 3D set.</td>
+</tr>
+<tr>
+  <td>Basis and dimension</td>
+  <td>The first r left singular vectors give an independent, orthonormal spanning set. Its size r is the column-space dimension.</td>
+  <td>Read the basis excerpt, download the full CSV and compare it to rank.</td>
+</tr>
+<tr>
+  <td>Reduction</td>
+  <td>Removing a redundant vector leaves the span unchanged. Truncating below rank usually loses information.</td>
+  <td>Compare the 3D plane with the rank-two image reconstruction.</td>
+</tr>
+<tr>
+  <td>SVD and error</td>
+  <td>Each retained outer product contributes a squared singular value to energy.</td>
+  <td>Relate the energy graph to the error panel and rank gallery.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Thirty viva questions and answers</h2>
+<h3>Foundations</h3>
+<ol>
+<li><strong>What is a vector space?</strong> A set with vector addition and scalar multiplication satisfying closure, addition laws, scalar action laws and distributivity over a field.</li>
+<li><strong>What are the addition axioms?</strong> Closure, associativity, commutativity, an additive identity and an additive inverse for every element.</li>
+<li><strong>Which axioms involve scalars?</strong> Closure under scaling, identity, compatibility with multiplication and the two distributive laws.</li>
+<li><strong>Why do 8-bit images fail these rules?</strong> Multiplying a 200-valued pixel by two exceeds 255. Valid pixels also lack general additive inverses.</li>
+<li><strong>What is the dimension of the space of m × n real matrices?</strong> mn. One basis matrix for each entry gives mn independent directions.</li>
+<li><strong>Where does a column vector live?</strong> In ℝᵐ. A row has n coordinates and belongs to ℝⁿ.</li>
+<li><strong>What is a linear combination?</strong> A weighted sum, such as 2(1,0) − 3(0,1) = (2,−3).</li>
+<li><strong>What is a span?</strong> The set of every linear combination of the given vectors.</li>
+<li><strong>How can you test a subspace?</strong> Verify that zero belongs and every linear combination of two members stays inside.</li>
+<li><strong>How do you demonstrate dependence?</strong> Give coefficients, at least one nonzero, whose vector sum vanishes. For v₃ = v₁ + v₂ use (1,1,−1).</li>
+</ol>
+<h3>Basis and decomposition</h3>
+<ol start="11">
+<li><strong>What makes a set a basis?</strong> Linear independence and spanning the required space.</li>
+<li><strong>Is a basis unique?</strong> Generally no. The number of vectors in every basis of the same finite-dimensional space is fixed.</li>
+<li><strong>What is rank?</strong> The dimension of the column space, equal to the dimension of the row space.</li>
+<li><strong>What is nullity?</strong> The dimension of the solution space of Ax = 0. For n columns it equals n − rank(A).</li>
+<li><strong>How is numerical rank detected?</strong> Count singular values larger than the largest singular value times the larger matrix dimension times floating-point epsilon.</li>
+<li><strong>Which matrix gives the column basis?</strong> The first r columns of U for numerical rank r.</li>
+<li><strong>What does orthonormal mean?</strong> Each vector has length one and distinct vectors have zero inner product.</li>
+<li><strong>What does SVD compute?</strong> A factorization A = UΣVᵀ with orthonormal singular vectors and nonnegative ordered weights.</li>
+<li><strong>Why use a thin SVD?</strong> It avoids unused extra orthogonal columns for rectangular inputs. The number of returned values is min(m,n).</li>
+<li><strong>How does a single component form an image?</strong> Multiply a column uᵢ by a row vᵢᵀ, then scale the resulting outer product by σᵢ.</li>
+</ol>
+<h3>Compression and evidence</h3>
+<ol start="21">
+<li><strong>Why keep the largest singular values?</strong> They give an optimal rank-at-most-k approximation for Frobenius error. Discarding smaller squared terms minimizes the residual.</li>
+<li><strong>Why square the singular values?</strong> Their squared sum equals the squared Frobenius norm of the image.</li>
+<li><strong>How is RGB handled?</strong> There is one decomposition per channel, with the same retained k. Energy adds squared values across channels.</li>
+<li><strong>Why can a lower rank cost more memory?</strong> A retained component stores m+n+1 numbers per channel, each using four bytes here. The source uses one byte per sample.</li>
+<li><strong>What is MSE?</strong> The mean of squared errors across corresponding pixel samples. Smaller values indicate closer numerical agreement.</li>
+<li><strong>When is PSNR infinite?</strong> When MSE equals zero. That means every displayed sample equals the reference sample.</li>
+<li><strong>Why measure SSIM too?</strong> Its local statistics provide evidence about contrast and structure that an average squared error can obscure.</li>
+<li><strong>Can 99% energy guarantee excellent visual quality?</strong> No. Bright, smooth areas can dominate energy while fine details contribute strongly to perceived quality.</li>
+<li><strong>How is rank recommended?</strong> Bound feasible ranks by energy, ratio and storage, then measure PSNR and SSIM at sampled ranks in ascending order. This is a threshold search.</li>
+<li><strong>What can a saved NPZ recover?</strong> The retained approximation. It contains the truncated U, S and Vᵀ arrays. Recovering discarded information generally requires the original image.</li>
+</ol>
+</main></body></html>

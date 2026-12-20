@@ -1,0 +1,10 @@
+[server]
+maxUploadSize = 12
+fileWatcherType = "none"
+[browser]
+gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+[theme]
+base = "light"
+primaryColor = "#6946eb"

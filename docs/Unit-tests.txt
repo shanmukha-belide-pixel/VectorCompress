@@ -1,0 +1,32 @@
+test_best_score_and_ties (test_challenge.LeagueTests.test_best_score_and_ties) ... ok
+test_equal_deals (test_challenge.LeagueTests.test_equal_deals) ... ok
+test_server_grading_and_timeout (test_challenge.LeagueTests.test_server_grading_and_timeout) ... ok
+test_simultaneous_players (test_challenge.LeagueTests.test_simultaneous_players) ... ok
+test_subtle_pairs (test_challenge.LeagueTests.test_subtle_pairs) ... ok
+test_validation (test_challenge.LeagueTests.test_validation) ... ok
+test_clipping (test_compression.TestCompression.test_clipping) ... ok
+test_factor_archive (test_compression.TestCompression.test_factor_archive) ... ok
+test_known_spectrum (test_compression.TestCompression.test_known_spectrum) ... ok
+test_rank_tolerance_and_span (test_compression.TestCompression.test_rank_tolerance_and_span) ... ok
+test_recommendation (test_compression.TestCompression.test_recommendation) ... ok
+test_reject_foreign_archive (test_compression.TestCompression.test_reject_foreign_archive) ... ok
+test_rgb_roundtrip (test_compression.TestCompression.test_rgb_roundtrip) ... ok
+test_session_reuse (test_compression.TestCompression.test_session_reuse) ... ok
+test_squared_energy (test_compression.TestCompression.test_squared_energy) ... ok
+test_storage (test_compression.TestCompression.test_storage) ... ok
+test_tiny_gray (test_compression.TestCompression.test_tiny_gray) ... ok
+test_validation (test_compression.TestCompression.test_validation) ... ok
+test_worked_example (test_compression.TestCompression.test_worked_example) ... ok
+test_zero_signal (test_compression.TestCompression.test_zero_signal) ... ok
+test_control_and_identity (test_live.LiveTests.test_control_and_identity) ... ok
+test_lobby_cleanup (test_live.LiveTests.test_lobby_cleanup) ... ok
+test_shared_match (test_live.LiveTests.test_shared_match) ... ok
+test_timeout_and_stale_votes (test_live.LiveTests.test_timeout_and_stale_votes) ... ok
+test_failed_tunnel_can_use_wifi (test_online.OnlineTests.test_failed_tunnel_can_use_wifi) ... ok
+test_invite_requires_ready_link (test_online.OnlineTests.test_invite_requires_ready_link) ... ok
+test_public_player_and_origin_checks (test_online.OnlineTests.test_public_player_and_origin_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 8.634s
+
+OK

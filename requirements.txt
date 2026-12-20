@@ -1,0 +1,9 @@
+streamlit>=1.45,<2
+numpy>=2.1,<3
+Pillow>=11
+matplotlib>=3.9
+plotly>=6,<8
+pandas>=2.2
+scikit-image>=0.25
+threadpoolctl>=3.5
+qrcode>=8,<9

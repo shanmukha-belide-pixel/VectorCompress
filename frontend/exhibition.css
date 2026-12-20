@@ -1,0 +1,203 @@
+/* Full-width experiment view, with one shared light/dark palette. */
+body.landing {--wide:min(91%,1360px);--haze:#f1f4ff;--splash:rgba(107,73,255,.13);--mist:rgba(38,192,224,.11)}
+body.landing.dark{--haze:#101631;--splash:rgba(86,50,246,.2);--mist:rgba(14,175,217,.11)}
+body.landing #app{margin:0}
+body.landing:not(.expanded) #rail{display:none}
+body.landing #app>main{padding:0;max-width:none;display:block}
+body.landing header{height:78px;position:relative;background:var(--paper);padding:0;border-bottom:1px solid var(--line)}
+.frontBar,.frontWidth {width:var(--wide);margin:0 auto}
+.frontBar,.frontActions,.frontLinks,.heroCtas,.ribbonLabel,.discoverHeading,.voteBar,.gameTop,.evidence,.scoreStack,.scoreStack span{display:flex;align-items:center}
+.frontBar{justify-content:space-between;gap:18px}
+.brand img{filter:drop-shadow(0 4px 8px #593bea24);width:44px;height:44px}
+.brand{gap:8px;font-size:19px;padding:0 16px;letter-spacing:-.85px}
+.frontBar .brand{padding:0;flex-shrink:0;width:fit-content;height:55px;font-size:clamp(20px,1.75vw,27px);letter-spacing:-1.1px}
+.frontBar .brand img{width:49px;height:49px}
+.frontLinks {gap:clamp(5px,1.2vw,24px)}
+.frontLinks button{font-weight:550;color:var(--muted);font-size:clamp(12.3px,1vw,15px);border:none;background:none;box-shadow:none;padding:0 6px}
+.frontLinks button:hover{color:var(--violet);background:var(--tint)}
+.frontActions{gap:8px;flex:none}
+.frontMenu{display:none}
+.vista{isolation:isolate;position:relative;padding:clamp(32px,4.4vw,75px) 0 0}
+.ambient{position:absolute;inset:0 0 60px;pointer-events:none;overflow:hidden;z-index:-1;
+background:radial-gradient(ellipse at 70% 9%,var(--splash),transparent 67%),radial-gradient(ellipse at 94% 84%,var(--mist),transparent 54%),linear-gradient(120deg,var(--paper),var(--haze))}
+.ambient:before{content:"";inset:0;position:absolute;background:radial-gradient(circle at center,#8d89e448 1px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(110deg,transparent 29%,black 86%);opacity:.68}
+.flowLines{position:absolute;bottom:-6%;width:100%;height:52%;opacity:.23;left:0}
+.dark .flowLines{opacity:.39}
+.spotlight {display:grid;align-items:center;grid-template-columns:.86fr 1.23fr;gap:clamp(24px,4.5vw,84px)}
+.intro{padding:10px 0;min-width:0}
+.overline{text-transform:uppercase;letter-spacing:.155em;font-weight:710;font-size:clamp(10px,.87vw,13px);display:flex;align-items:center;gap:10px;color:var(--violet)}
+.overline i{width:28px;height:3px;background:linear-gradient(90deg,#07c4c5,#8856fb);border-radius:2px}
+.intro h1{font-size:clamp(49px,5.55vw,85px);letter-spacing:-.068em;line-height:1.04;font-weight:745;margin:22px 0 19px;white-space:nowrap}
+.inkGradient{display:inline-block;background:linear-gradient(100deg,#7545e8 0%,#5642e6 34%,#356fe3 64%,#099ea7);color:transparent;background-clip:text;padding:0 .08em .14em 0;margin-bottom:-.14em}
+.dark .inkGradient{background-image:linear-gradient(104deg,#b888ff,#908aff,#48def4)}
+.inkGradient.longCount{font-size:.88em}
+.intro p{font-size:clamp(15px,1.2vw,19px);line-height:1.68;max-width:435px;color:var(--muted);letter-spacing:-.018em}
+.intro p strong{font-weight:650;color:var(--ink)}
+.heroCtas{gap:12px;margin-top:30px;flex-wrap:wrap}
+.heroCtas button,.challengePromo button{border-radius:12px;height:49px;padding:0 21px;font-size:14.5px;font-weight:615;gap:11px}
+.heroCtas .primary,.heroCtas .primary:hover{background:linear-gradient(113deg,#7c44f6,#5941e0);box-shadow:0 5px 16px #6148df35}
+.heroCtas button:not(.primary) .icon{color:var(--violet);width:20px;height:20px}
+.liveFrame{min-width:0;padding:clamp(9px,1.03vw,16px);border-radius:24px;background:var(--paper);border:1px solid color-mix(in srgb,var(--paper) 42%,var(--line));box-shadow:0 24px 54px #35358f19,0 4px 14px #28256d10,0 0 0 5px #a399f118}
+.dark .liveFrame{box-shadow:0 22px 54px #0509224a,0 0 0 5px #879bfe0f}
+.liveVisual .viewer{margin:0;gap:0}
+.liveVisual .viewer.single .pane{aspect-ratio:16/9;border-radius:15px;width:100%;height:auto;background:var(--bg)}
+.liveVisual .tag{font-size:12px;font-weight:600}
+.liveControl{padding:clamp(9px,1vw,15px) 8px 5px}
+.liveControl label{display:flex;gap:6px;align-items:baseline;font-size:14px;font-weight:620}
+.liveControl label span{font-family:Georgia,serif;font-style:italic;font-size:17px;margin:0 4px 0 0}
+.liveControl output{color:var(--violet);padding:3px 9px;border-radius:7px;background:var(--tint);font-weight:710;font-size:13px}
+.liveControl label small{font-size:13px}
+.liveControl button{font-size:13px;gap:7px}
+.liveControl #rank{margin:5px 0}
+.liveControl .ends{font-size:11.7px}
+.dataRibbon{margin-top:clamp(34px,4.3vw,74px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,1.9vw,28px) 0;box-shadow:0 6px 20px #3b2b9610}
+.ribbonItem{padding:0 clamp(15px,2.6vw,42px);min-width:0}
+.ribbonItem+.ribbonItem{border-left:1px solid var(--line)}
+.ribbonLabel{gap:9px;color:var(--muted);font-size:clamp(12px,.99vw,15px);font-weight:550}
+.ribbonLabel .icon{color:var(--stat);height:19px;width:19px;stroke-width:2.1}
+.dark .ribbonLabel .icon{color:color-mix(in srgb,var(--stat) 60%,white)}
+.ribbonItem strong{display:block;letter-spacing:-.052em;line-height:1.16;font-size:clamp(24px,2.22vw,34px);font-weight:675;margin:11px 0 3px}
+.ribbonItem small{font-size:clamp(11px,.89vw,14px)}
+.underFold{padding:clamp(28px,3.6vw,55px) 0 25px}
+.challengePromo{display:flex;align-items:center;isolation:isolate;gap:20px;position:relative;overflow:hidden;padding:38px 5% 38px 19%;border-radius:22px;
+background:radial-gradient(ellipse at 0 20%,#43358e,transparent 58%),linear-gradient(112deg,#15123a,#182445);color:#fff}
+.challengePromo:before{position:absolute;content:'';inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 330px 220px at 8% 50%,transparent 0px,transparent 14px,#bdceff20 15px,transparent 16px);mask-image:linear-gradient(90deg,black,transparent 39%)}
+.promoText{flex:1}
+.promoText .overline{color:#a3fcf5;font-size:11px}
+.promoText h2,.discoverHeading h2{font-size:clamp(24px,2.2vw,34px);letter-spacing:-.045em;line-height:1.2;margin:9px 0;font-weight:675}
+.promoText p{max-width:560px;color:#d6dcfb;font-size:14px}
+.challengePromo button{background:white;color:#312582;border:none}
+.challengePromo button:hover{background:#eeecff}
+.discoverHeading,.voteBar,.gameTop,.evidence{justify-content:space-between;gap:15px}
+.discoverHeading{margin:42px 0 17px}
+.studyLinks{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.studyTile{display:block;white-space:normal;border-radius:17px;text-align:left;height:auto;padding:22px;box-shadow:var(--shadow)}
+.studyTile h3{margin:18px 0 6px}
+.studyTile .row>.icon{color:var(--sub)}
+.studyTile p{font-weight:425}
+.studyTile:hover{background:var(--paper);border-color:var(--accent);box-shadow:0 7px 14px #522ab511}
+#rail .blindLink{margin:16px 13px 0;flex:none;gap:9px;font-size:13px;height:39px;color:var(--violet);border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);background:var(--tint);box-shadow:none}
+#rail .blindLink:hover{border-color:var(--accent)}
+.evidence{flex-wrap:wrap;padding:12px 1px 0;color:var(--sub);font-size:12.3px}
+.evidence .link{font-size:12.5px;height:28px}
+.scoreStack{align-items:center;gap:20px;flex-wrap:wrap}
+.scoreStack span{gap:6px}
+.scoreStack b{font-weight:630;color:var(--ink)}
+.scoreStack svg{color:var(--violet)}
+.detailGains{display:flex;align-items:center;gap:10px}
+.inspectCompare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.inspectCompare figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:9px;font-size:13px;font-weight:600}
+.inspectCompare figure{margin:0;min-width:0}
+.inspectCompare canvas{display:block;width:100%;image-rendering:pixelated;border-radius:10px;background:#11162a;aspect-ratio:1.45}
+.proofFacts{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.proofFacts b{display:block;font-size:18px}
+.proofTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.proofMap{display:flex;align-items:center;gap:20px}
+.proofMap canvas{width:min(34%,255px);max-height:150px;cursor:crosshair;border-radius:9px;touch-action:pan-y}
+.proofDialog.wide{max-width:1070px}
+.proofMap>div{flex:1}
+.proofMap h3{margin-bottom:6px}
+@media(max-width:1190px){
+  .brand{padding:0 12px;font-size:18px}
+  .brand img{width:38px;height:38px}
+  .frontBar .brand img{width:43px;height:43px}
+  body.landing header{height:69px}
+  .frontLinks{gap:5px}
+  .frontLinks button{font-size:12px}
+  .frontBar{gap:12px}
+  .intro h1{font-size:5.52vw}
+  .heroCtas button,.challengePromo button{height:45px;font-size:13.2px;padding:0 16px}
+  .studyLinks{grid-template-columns:repeat(2,1fr)}
+  .intro p{font-size:14.4px}
+  .intro h1{margin:17px 0 15px}
+  .liveFrame{padding:10px;border-radius:19px}
+  .liveVisual .viewer.single .pane{border-radius:12px}
+  .liveControl{padding:6px 6px 3px}
+  .heroCtas{margin-top:23px}
+}
+@media(max-width:980px){
+  .frontMenu{display:flex}
+  .frontLinks{display:none}
+  .frontBar .themeOption span{display:inline}
+  .intro h1{font-size:5.65vw}
+  .heroCtas{gap:8px}
+  .heroCtas button{padding:0 12px;gap:6px;font-size:12.3px}
+  .ribbonItem{padding:0 16px}
+  .ribbonLabel{gap:6px}
+  .ribbonItem small{font-size:10.7px}
+  .spotlight{gap:3.4vw}
+  .challengePromo{padding-right:3%;padding-block:28px}
+  .promoText p{font-size:12.5px}
+  .evidence{gap:6px}
+}
+@media(max-width:760px){
+  body.landing{--wide:91%}
+  .frontBar .themeOption span{display:none}
+  .frontBar .brand{font-size:19px;gap:7px}
+  .frontBar .brand img{width:39px;height:39px}
+  .frontActions{gap:4px}
+  .spotlight{grid-template-columns:minmax(0,1fr);gap:25px}
+  .intro{text-align:center;padding:0}
+  .intro h1{font-size:clamp(41px,10vw,60px);margin:10px 0 13px}
+  .intro p{font-size:14px;margin:auto;max-width:450px}
+  .overline,.heroCtas{justify-content:center}
+  .heroCtas{margin-top:17px}
+  .heroCtas button{font-size:13px;padding:0 16px;height:43px}
+  .dataRibbon{display:grid;grid-template-columns:1fr 1fr;gap:19px 0;padding:18px 0;margin-top:25px}
+  .ribbonItem:nth-child(3){border:0}
+  .ribbonItem{padding:0 14px}
+  .ribbonItem strong{margin-top:6px;font-size:23px}
+  .ribbonLabel{font-size:11px}
+  .ribbonLabel .icon{width:16px;height:16px}
+  .challengePromo{padding:26px;display:block}
+  .challengePromo .overline{justify-content:flex-start}
+  .challengePromo button{margin-top:18px;height:40px}
+  .challengePromo:before{display:none}
+  .discoverHeading{margin-top:28px;flex-wrap:wrap;gap:4px}
+  .discoverHeading h2{font-size:21px}
+  .studyLinks{gap:10px}
+  .studyTile{padding:15px}
+  .studyTile h3{font-size:14px;margin-top:12px}
+  .studyTile p{font-size:12px}
+  .scoreStack{gap:5px 14px}
+  .evidence,.scoreStack{font-size:11.5px}
+  .inspectCompare{grid-template-columns:1fr 1fr;gap:11px}
+  .inspectCompare figure:last-child{grid-column:span 2;max-width:250px;width:70%;margin:auto}
+  .inspectCompare figcaption{font-size:11px}
+  .proofMap{gap:12px}
+  .proofMap canvas{width:38%}
+  .proofMap p{font-size:12px}
+  .proofFacts{gap:12px}
+  .proofFacts b{font-size:15px}
+}
+@media(max-width:400px){
+  body.landing header{padding:0;height:62px}
+  .frontBar{gap:4px}
+  .frontBar .brand{font-size:16px;gap:5px}
+  .frontBar .brand img{width:34px;height:34px}
+  .frontBar .square{width:26px}
+  .frontBar .themeOption{padding:0 4px}
+  .heroCtas button{font-size:12.5px;padding:0 13px}
+  .ribbonItem{padding:0 11px}
+  .ribbonLabel{font-size:10.7px}
+  .ribbonItem small{font-size:10px}
+  .intro h1{font-size:40px}
+  .liveControl .ends{font-size:10.8px}
+  .liveControl button,.liveControl label{font-size:12px}
+  .studyLinks{grid-template-columns:1fr}
+  .studyTile{padding:17px}
+}
+@media(max-height:635px){
+  #rail .blindLink{margin-top:6px;height:34px}
+}
+.rankState{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;text-align:center;border-radius:9px;z-index:4;background:#11162ae8;color:white;font-size:12px;padding:8px 12px;pointer-events:none}
+header .miniBrand{display:none;flex:none;padding:0;width:32px;background:none;border:0;box-shadow:none}
+.miniBrand img{width:100%}
+body.collapsed .miniBrand{display:flex}
+#proofLine{min-height:40px}
+.proofTools .row{flex-wrap:wrap}
+.proofMap canvas{height:auto;max-height:none;max-width:min(255px,calc(150px * var(--aspect,1.78)))}
+@media(max-width:980px){header .miniBrand{display:flex}}
+@media(max-width:550px){header .miniBrand{width:25px}header .headStart{gap:3px}.rankState{font-size:10px;bottom:5px;padding:5px}}
+@media(max-width:380px){header .miniBrand,body.collapsed .miniBrand{display:none}}
+@media(max-width:1190px){#rail .brand{font-size:18px;gap:6px;padding:0 11px}#rail .brand img{width:36px;height:36px}}

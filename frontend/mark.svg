@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+ <defs>
+  <linearGradient id="fold" x1="3" y1="9" x2="33" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#7bead0"/><stop offset=".74" stop-color="#0d927a"/><stop offset="1" stop-color="#066b5d"/></linearGradient>
+  <linearGradient id="leaf" x1="52" y1="9" x2="25" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#d4ff99"/><stop offset=".55" stop-color="#7aedb2"/><stop offset="1" stop-color="#22b79e"/></linearGradient>
+ </defs>
+ <path fill="url(#fold)" d="M1 10h17l22 38-5 8a4 4 0 0 1-7 0Z"/>
+ <path fill="url(#leaf)" d="M46 10h17L35 56a4 4 0 0 1-7 0l-5-8Z"/>
+ <path fill="#20bb98" d="M23 10h17l-8.5 14z"/>
+</svg>

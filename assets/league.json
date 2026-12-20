@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Kingfisher",
+    "key": "scene00",
+    "original": 1,
+    "k": 134,
+    "ssim": 0.955794,
+    "psnr": 38.8136
+  },
+  {
+    "title": "Balloons",
+    "key": "scene01",
+    "original": 0,
+    "k": 133,
+    "ssim": 0.955425,
+    "psnr": 35.8803
+  },
+  {
+    "title": "Tiger",
+    "key": "scene02",
+    "original": 0,
+    "k": 151,
+    "ssim": 0.964285,
+    "psnr": 35.0576
+  },
+  {
+    "title": "Harbor",
+    "key": "scene03",
+    "original": 1,
+    "k": 154,
+    "ssim": 0.960141,
+    "psnr": 35.0773
+  },
+  {
+    "title": "Sunflower",
+    "key": "scene04",
+    "original": 1,
+    "k": 146,
+    "ssim": 0.955694,
+    "psnr": 35.8339
+  },
+  {
+    "title": "Coast",
+    "key": "scene05",
+    "original": 0,
+    "k": 176,
+    "ssim": 0.958942,
+    "psnr": 35.0964
+  },
+  {
+    "title": "Northern lights",
+    "key": "scene06",
+    "original": 1,
+    "k": 137,
+    "ssim": 0.955111,
+    "psnr": 38.5777
+  },
+  {
+    "title": "Clownfish",
+    "key": "scene07",
+    "original": 0,
+    "k": 120,
+    "ssim": 0.955218,
+    "psnr": 35.5458
+  },
+  {
+    "title": "Strawberries",
+    "key": "scene08",
+    "original": 1,
+    "k": 158,
+    "ssim": 0.955505,
+    "psnr": 36.595
+  },
+  {
+    "title": "Chelsea",
+    "key": "scene09",
+    "original": 0,
+    "k": 83,
+    "ssim": 0.955335,
+    "psnr": 37.6762
+  },
+  {
+    "title": "Espresso",
+    "key": "scene10",
+    "original": 1,
+    "k": 211,
+    "ssim": 0.955275,
+    "psnr": 38.772
+  },
+  {
+    "title": "Launch pad",
+    "key": "scene11",
+    "original": 0,
+    "k": 133,
+    "ssim": 0.955476,
+    "psnr": 38.9762
+  },
+  {
+    "title": "Deep space",
+    "key": "scene12",
+    "original": 0,
+    "k": 210,
+    "ssim": 0.95543,
+    "psnr": 39.8892
+  },
+  {
+    "title": "Photographer",
+    "key": "scene13",
+    "original": 1,
+    "k": 100,
+    "ssim": 0.955667,
+    "psnr": 38.7974
+  },
+  {
+    "title": "Ancient coins",
+    "key": "scene14",
+    "original": 1,
+    "k": 134,
+    "ssim": 0.955606,
+    "psnr": 38.1026
+  }
+]

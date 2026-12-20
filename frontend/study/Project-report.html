@@ -1,0 +1,303 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>VectorCompress · Academic project report</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fc;color:#202640;font:16px/1.65 "Segoe UI",sans-serif}
+main{max-width:1000px;background:white;margin:auto;padding:0 clamp(18px,6vw,80px) 72px}
+header{padding:46px 0 30px;background:linear-gradient(125deg,#171b39,#3d267c);color:white}
+header div{max-width:1000px;margin:auto;padding:0 clamp(18px,6vw,80px)}
+header p{color:#d8d9ff;max-width:730px}header strong{color:#85ebef;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.14;margin:14px 0}
+h2,h3{line-height:1.33;break-after:avoid}h2{margin:0;padding-top:34px;margin-bottom:14px;color:#37218e;font-size:24px;letter-spacing:-.025em;border-top:1px solid #e6e7f1}
+h3{margin:26px 0 10px;font-size:19px}li,p{margin:0 0 13px;orphans:3;widows:3}ul,ol{margin:0 0 28px;padding-left:24px}li::marker{color:#6745df;font-weight:bold}
+pre,.formula{background:#f1efff;padding:17px;border-radius:8px;overflow:auto;font-size:14px;break-inside:avoid}
+.formula{margin:16px 0;font:italic 20px/1.7 Georgia;text-align:center;color:#452891}
+.scroll{overflow:auto;margin-bottom:22px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid #dddff0}th{background:#eae6ff;color:#382a76}tr:nth-child(even){background:#f7f9fe}tr{break-inside:avoid}td:first-child{font-weight:600}
+a{color:#5132c3;text-underline-offset:3px}.diagram{max-width:650px;margin:22px auto;text-align:center;break-inside:avoid}.diagram>div:not(.branches),.branches span{display:block;border-radius:8px;padding:11px;background:#efedff;color:#38268c;font-weight:600}.diagram small{font-weight:400}.diagram b{display:block;color:#6244e0;margin:4px}
+.branches{display:flex;gap:12px;margin-top:8px}.branches span{flex:1;background:#dff5f6;color:#0f5a66}
+@media print{body,header{background:white;color:#111}header strong,header p{color:#35277e}header,header div,main{padding:0}body{font-size:11pt}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;font-size:9pt}table{font-size:9pt}th,td{padding:6px}h2{padding-top:16px;font-size:15pt}h3{font-size:13pt}}
+</style></head>
+    <body><header><div><strong>VectorCompress &nbsp; / &nbsp; Linear algebra</strong><h1>Academic project report</h1><p>Efficient Image Compression Using Vector Spaces, Basis Reduction and Singular Value Decomposition with Python</p></div></header><main><h2>1. Project title</h2>
+<p><strong>Efficient Image Compression Using Vector Spaces, Basis Reduction and Singular Value Decomposition with Python</strong></p>
+<p>VectorCompress connects familiar pixel values to the algebra of bases and dimension. The central experiment asks how many weighted patterns a photograph needs before a viewer can recognize its fine details.</p>
+<h2>2. Abstract</h2>
+<p>This project uses a thin singular value decomposition (SVD) to represent a grayscale or RGB image with a selectable number of basis directions. The application computes a separate factorization per channel and evaluates the reconstructed pixels with mean squared error (MSE), peak signal-to-noise ratio (PSNR) and structural similarity (SSIM). On the included 1,024 × 576 working image, 58 components per channel kept 99.18% of squared energy and reduced the scalar count by 84.26%. Factor memory fell by 37.03% because the stored numbers use four bytes each. The experiment demonstrates why rank, perceived quality, memory and file length need separate measurements.</p>
+<h2>3. Keywords</h2>
+<p>Vector spaces, basis, dimension, numerical rank, orthogonality, singular values, image compression, low-rank approximation, reconstruction error.</p>
+<h2>4. Introduction</h2>
+<p>A digital image lets students see the consequences of a change in dimension. Every grayscale column is a vector. Replacing a large set of column directions with a smaller set changes the visible picture. In the alpine scene, smooth water and sky survive aggressive truncation better than intricate branches and rock edges.</p>
+<h2>5. Problem statement</h2>
+<p>Given an image and a target resource budget, choose a common number k of singular components per channel. Measure the loss in the reconstructed pixels and decide whether the stored factors actually save memory. Explain how this decision relates to basis and dimension.</p>
+<h2>6. Project objectives</h2>
+<ul>
+<li>Build an interactive demonstration with reproducible numerical outputs.</li>
+<li>Relate independence, span and column-space dimension to the rank of an actual image.</li>
+<li>Evaluate scalar count, bytes, retained energy and pixel-level quality independently.</li>
+<li>Support manual experiments, constrained recommendations and reversible storage of the chosen approximation.</li>
+</ul>
+<h2>7. Existing system</h2>
+<p>PNG encodes a raster losslessly. JPEG commonly trades detail for a smaller file using block transforms and quantization. These formats make useful comparison points because users encounter their encoded sizes directly. A classroom exercise based on a single image-quality control can show artifacts without exposing the dimensions of a mathematical basis.</p>
+<h2>8. Limitations of the existing system</h2>
+<p>A conventional quality slider provides little insight into the span of image columns. The encoded length also depends on the encoder, image content and metadata. File sizes alone cannot answer how many independent directions are present in the pixel matrix or how much error is introduced by projecting onto a smaller space.</p>
+<h2>9. Proposed system</h2>
+<p>The studio pairs a reference with a reconstruction. Students change k, inspect a magnified region, and connect changes to the singular spectrum. Analytics distinguishes the arrays in memory from PNG, JPEG and NPZ downloads. The learning lab repeats the same algebra on matrices small enough to check by hand.</p>
+<h2>10. Literature review</h2>
+<p>Eckart and Young [1] formulated the least-squares approximation of a matrix by another of lower rank. Taking the leading singular components gives an optimal approximation in Frobenius norm [2]. Strang [3] explains how singular vectors connect the row and column spaces. These results justify both the truncation rule and the orthonormal basis shown in the analyzer.</p>
+<p>Squared error treats every pixel difference independently. Wang, Bovik, Sheikh and Simoncelli [4] describe a complementary structural approach to image quality. The app reports both types of evidence. Its default uniform-window SSIM settings differ from the original paper’s Gaussian-weighted implementation, so values are comparable within the same experiment.</p>
+<h2>11. Mathematical background</h2>
+<h3>The ambient space and the pixels</h3>
+<p>A real m × n matrix belongs to a vector space of dimension mn. Placing one in position (i,j) and zero elsewhere gives one standard basis matrix. There are mn such matrices. Flattening lists their coefficients as a vector. An RGB image has three real channel matrices and ambient dimension 3mn.</p>
+<p>Matrix addition is closed, associative and commutative. A zero matrix acts as the identity for addition, and every A has an inverse −A. Multiplication by a real scalar is closed, 1A = A, and a(bA) = (ab)A. Both distributive laws hold, a(A+B) = aA+aB and (a+b)A = aA+bA. All follow entry by entry from real arithmetic. Valid 8-bit images fail closure, since 2 × 180 exceeds 255 and −180 is negative.</p>
+<h3>Span, independence and dimension</h3>
+<p>For A = [a₁ … aₙ], each aᵢ is in ℝᵐ. Ax = Σ xᵢaᵢ is a linear combination. All such results form the column space. It contains zero and is closed under linear combinations because αAx + βAy = A(αx + βy). An independent set has no nonzero coefficients giving zero. An independent spanning set is a basis. Its size r equals rank(A). Rank is also the dimension of the row space in ℝⁿ. For example, if v₁ = (1,0,1) and v₂ = (0,1,1), then v₃ = (1,1,2) is redundant. The first two vectors span the plane z = x + y. The three vectors are dependent.</p>
+<h3>Decomposition and truncation</h3>
+<div class="formula">A = UΣVᵀ &nbsp; · &nbsp; Aₖ = Σᵢ₌₁ᵏ σᵢuᵢvᵢᵀ</div>
+
+<p>With p = min(m,n), the thin factors have shapes m × p, p × p and p × n. NumPy returns the p diagonal values as a vector. U and V have orthonormal columns. For the r positive singular values, the corresponding columns of U and V span the column and row spaces respectively. Singular vector signs may change in pairs without changing the matrix.</p>
+<p>Selecting k &lt; r projects columns onto the first k left singular directions. This deliberately removes some variation. By contrast, deleting only dependent basis candidates preserves the original span. In exact arithmetic the rank of Aₖ is min(k,r). Quantization, rounding and clipping can change the numerical rank of displayed pixels.</p>
+<div class="formula">‖A − Aₖ‖²<sub>F</sub> = ∑<sub>i &gt; k</sub> σᵢ² &nbsp; for all discarded i &gt; k</div>
+
+<p>Retained energy equals the sum of retained σ² divided by the total sum of σ². RGB sums both quantities over all channels. The all-zero case is assigned 100% retention because the residual vanishes at every k. This is a convention for an otherwise undefined quotient.</p>
+<h3>Quality and storage</h3>
+<p>MSE is the average of squared differences over all working pixels and channels. PSNR = 10 log₁₀(255²/MSE) dB, with +∞ at zero error. SSIM compares local intensity, contrast and structure. In a window it uses the product of (2μₓμᵧ+C₁)/(μₓ²+μᵧ²+C₁) and (2covₓᵧ+C₂)/(varₓ+varᵧ+C₂). Larger SSIM generally indicates closer structural agreement. A score of one represents identity for these tests.</p>
+<p>For c channels, raw count N = cmn and retained count F = ck(m+n+1). One component stores m entries of u, one weight and n entries of v. The scalar ratio is N/F and scalar reduction is 100(1−F/N)%. The actual array byte ratio here is N/(4F) because raw samples are uint8 and factors are float32. Byte savings require k &lt; mn/[4(m+n+1)]. Encoded files have independent sizes.</p>
+<h2>12. Software and hardware requirements</h2>
+<p>The project uses Python 3, NumPy, Streamlit, Pillow, Matplotlib, Plotly, Pandas, scikit-image and threadpoolctl. A current browser displays the local component. A multicore CPU and 8 GB of memory are a practical classroom target. Minimum hardware was not benchmarked. No GPU, cloud service or API key is required. The application limits decoded working dimensions and holds at most three cached SVD results.</p>
+<h2>13. System architecture</h2>
+<div class="diagram"><div>Browser controls<br><small>Rank · comparison · file selection</small></div><b>↕</b><div>Streamlit session<br><small>Current image, rank and event dispatch</small></div><b>↓</b><div class="branches"><span>Pillow<br>Decode image</span><span>NumPy<br>Cache SVD</span><span>Math lab<br>Basis and span</span></div><b>↓</b><div>Reconstruct and measure<br><small>Float32 factors · clipped pixels · scikit-image</small></div><b>↓</b><div class="branches"><span>Plotly charts</span><span>Pandas CSV</span><span>Images, NPZ and report</span></div></div>
+
+<p>Each browser session tracks its own selected image and comparison data. The SVD cache is keyed by the complete working pixel bytes and shape. Changing the rank reuses that decomposition. The interface processes local interactions such as dragging a divider without another factorization.</p>
+<h2>14. Project methodology</h2>
+<ol>
+<li>Decode orientation, composite transparency on white and normalize to grayscale or RGB. Preserve the original dimensions and byte count separately.</li>
+<li>Bound the longest working edge to 1,024 pixels, then form channel matrices.</li>
+<li>Compute the thin SVD. Count singular values above σ₁ max(m,n) ε, where ε is float64 machine precision.</li>
+<li>Choose k by a preset, scalar input, energy threshold or constrained search.</li>
+<li>Cast retained arrays to float32, multiply with float64 accumulation, clip, round and convert to uint8.</li>
+<li>Evaluate the reconstructed working pixels. Compare encoded files separately, before any additional JPEG decoding loss.</li>
+</ol>
+<h2>15. Algorithm and pseudocode</h2>
+<pre><code class="language-text">for every channel A
+    compute or reuse the thin SVD of A
+    count directions above numerical tolerance
+sum squared singular values across channels by index
+accumulate these totals and normalize by total energy
+choose a common rank k
+for every channel
+    store the first k columns, weights and transposed rows
+    multiply the factors, clip to [0,255] and round
+combine the channels
+measure pixel error, scalar count, array bytes and encoded sizes
+</code></pre>
+<p>Maximum compression chooses one direction. Balanced keeps approximately one tenth of p, and high quality approximately one third. Automatic energy uses the first k meeting the chosen threshold. The recommendation routine uses a lower bound from energy and upper bounds from scalar ratio and factor bytes. It tests up to fourteen geometrically spaced feasible integer ranks, accepting the first measured PSNR and SSIM match. An infeasible interval is reported. Failing on a sample grid does not prove that every untested rank fails.</p>
+<h2>16. System flowchart</h2>
+<div class="diagram"><div>Sample, uploaded image or saved factors</div><b>↓</b><div>Valid type, shape and size?</div><div class="branches"><span>No → keep earlier image and explain the problem</span><span>Yes → prepare matrices and compute SVD</span></div><b>↓ &nbsp; Valid input</b><div>Select rank and reconstruct</div><b>↓</b><div>Inspect residual, quality and memory</div><div class="branches"><span>Adjust k ↺ reuse SVD</span><span>Accept → download results</span></div></div>
+
+<h2>17. Module descriptions</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Module</th>
+  <th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Image processing</td>
+  <td>Validate and decode files, normalize modes, prepare downloads</td>
+</tr>
+<tr>
+  <td>Vector analysis</td>
+  <td>Compute rank, basis, independence, combinations and lab matrices</td>
+</tr>
+<tr>
+  <td>SVD compression</td>
+  <td>Factor, truncate, reconstruct and exchange factors</td>
+</tr>
+<tr>
+  <td>Quality metrics</td>
+  <td>Determine storage, MSE, PSNR and SSIM</td>
+</tr>
+<tr>
+  <td>Recommendation</td>
+  <td>Test quality within energy and storage bounds</td>
+</tr>
+<tr>
+  <td>Visualization</td>
+  <td>Plot spans and per-column error profiles</td>
+</tr>
+<tr>
+  <td>Studio and interface</td>
+  <td>Manage session state, caching, charts and exports</td>
+</tr>
+</tbody>
+</table></div>
+<h2>18. Implementation</h2>
+<p>The mathematical core below mirrors the implementation. The deployed version batches channel operations and scales columns by broadcasting to avoid allocating a dense diagonal matrix.</p>
+<pre><code class="language-python">import numpy as np
+
+A = np.asarray(channel, dtype=np.float64)
+U, S, Vt = np.linalg.svd(A, full_matrices=False)
+tol = S[0] * max(A.shape) * np.finfo(float).eps
+r = np.count_nonzero(S &gt; tol)
+basis = U[:, :r]
+independent = r == A.shape[1]
+A_k = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
+pixels = np.rint(np.clip(A_k, 0, 255)).astype(np.uint8)
+</code></pre>
+<p>The app stores the retained factors in compressed NPZ archives using named arrays U, S and Vt. Import checks the members, header, data types, shape compatibility and finite values before reconstructing. The reconstructed pixels become the reference for subsequent experiments. The archive contains no discarded detail.</p>
+<h2>19. Mathematical calculations</h2>
+<h3>A worked 3 × 3 image</h3>
+<p><strong>Step 1. Read rows and columns.</strong> Use the image below. The first row is (100,20,0) and the second column is (20,100,0)ᵀ. All rows and columns have three entries. The ambient matrix space has dimension nine.</p>
+<pre><code class="language-python">A = np.array([[100, 20, 0],
+              [ 20,100, 0],
+              [  0,  0,30]], dtype=float)
+first_row, second_column = A[0, :], A[:, 1]
+</code></pre>
+<p><strong>Step 2. Prove independence.</strong> The determinant is 30(100²−20²) = 288,000, so the only solution of Ax = 0 is x = 0. Its columns form a basis of ℝ³, and its column dimension and rank equal three.</p>
+<pre><code class="language-python">r = np.linalg.matrix_rank(A)
+det = np.linalg.det(A)
+U, S, Vt = np.linalg.svd(A, full_matrices=False)
+Q = U[:, :r]
+assert np.allclose(Q.T @ Q, np.eye(3))
+</code></pre>
+<p><strong>Step 3. Identify the patterns.</strong> One valid choice is U = V with columns q₁ = (1,1,0)ᵀ/√2, q₂ = (1,−1,0)ᵀ/√2 and q₃ = (0,0,1)ᵀ. Multiplying A by these vectors gives 120q₁, 80q₂ and 30q₃. Thus Σ = diag(120,80,30). Total squared energy is 14,400 + 6,400 + 900 = 21,700.</p>
+<p><strong>Step 4. Keep one pattern.</strong> A₁ = 120q₁q₁ᵀ gives [60,60,0] in the first two rows and zeros in the third. The off-diagonal entries are too bright. Error is √(80²+30²) = √7300 ≈ 85.44.</p>
+<p><strong>Step 5. Keep two patterns.</strong> Adding 80q₂q₂ᵀ adds 40 to the two upper diagonal entries and subtracts 40 from the two off-diagonal entries. A₂ has rows (100,20,0), (20,100,0), (0,0,0). Only the bottom-right value is missing. Error is 30.</p>
+<p><strong>Step 6. Reconstruct completely.</strong> Adding 30q₃q₃ᵀ restores the final pixel. Error is zero in exact arithmetic.</p>
+<pre><code class="language-python">for k in (1, 2, 3):
+    Ak = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
+    error = np.linalg.norm(A - Ak, &quot;fro&quot;)
+    retained = 100 * (S[:k] @ S[:k]) / (S @ S)
+    print(k, np.round(Ak, 3), error, retained, k * (3 + 3 + 1))
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>k</th>
+  <th>Energy</th>
+  <th>Frobenius error</th>
+  <th>MSE</th>
+  <th>Scalars</th>
+  <th>Float32 bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>66.36%</td>
+  <td>85.44</td>
+  <td>811.11</td>
+  <td>7</td>
+  <td>28</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>95.85%</td>
+  <td>30</td>
+  <td>100</td>
+  <td>14</td>
+  <td>56</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>100%</td>
+  <td>0</td>
+  <td>0</td>
+  <td>21</td>
+  <td>84</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original occupies nine uint8 bytes. Even rank one costs 28 bytes. The example teaches the mathematics without implying a practical byte saving for tiny matrices.</p>
+<h2>20. Testing and validation</h2>
+<p>All 14 numerical and pipeline tests passed. Tests include a known spectrum, both low-rank errors, squared energy, zero input, near dependence, validation, clipping, RGB reconstruction, tiny windows, array sizes, saved factors, invalid archives, threshold selection and decomposition reuse. A Chrome session exercised all seven pages. A downloaded k = 45 archive reproduced the corresponding PNG pixels exactly. The test log and browser checks accompany this report.</p>
+<h2>21. Results and discussion</h2>
+<p>The generated Alpine Lake sample was 1,672 × 941 pixels and 2,595,906 bytes as a PNG. The working image was 1,024 × 576 RGB, with rank 576 per channel. All rows below were computed from that working image. These results describe one scene.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>k</th>
+  <th>Energy</th>
+  <th>Scalar ratio</th>
+  <th>Factor bytes</th>
+  <th>MSE</th>
+  <th>PSNR dB</th>
+  <th>SSIM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>90.25%</td>
+  <td>368.41×</td>
+  <td>19,212</td>
+  <td>1661.66</td>
+  <td>15.93</td>
+  <td>0.453</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td>97.91%</td>
+  <td>21.67×</td>
+  <td>326,604</td>
+  <td>352.67</td>
+  <td>22.66</td>
+  <td>0.607</td>
+</tr>
+<tr>
+  <td>58</td>
+  <td>99.18%</td>
+  <td>6.35×</td>
+  <td>1,114,296</td>
+  <td>139.23</td>
+  <td>26.69</td>
+  <td>0.759</td>
+</tr>
+<tr>
+  <td>115</td>
+  <td>99.65%</td>
+  <td>3.20×</td>
+  <td>2,209,380</td>
+  <td>59.28</td>
+  <td>30.40</td>
+  <td>0.862</td>
+</tr>
+<tr>
+  <td>190</td>
+  <td>99.87%</td>
+  <td>1.94×</td>
+  <td>3,650,280</td>
+  <td>22.27</td>
+  <td>34.65</td>
+  <td>0.930</td>
+</tr>
+<tr>
+  <td>576</td>
+  <td>100%</td>
+  <td>0.64×</td>
+  <td>11,066,112</td>
+  <td>0</td>
+  <td>∞</td>
+  <td>1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What changed at k = 58?</strong> The raw array contains 1,769,472 bytes. The factors use 278,574 values or 1,114,296 bytes. PNG encoding produced 980,836 bytes and JPEG encoding produced 180,271 bytes. These file lengths include different encoding decisions. The source was also resized, so comparing its file size directly to a working export would confound resizing with truncation.</p>
+<p><strong>Where do byte savings end?</strong> For this shape the threshold is k &lt; 92.10. At k = 115 the representation still saves scalar entries but already costs more bytes. At k = 1, the result retains over 90% of energy yet scores only 0.453 SSIM. Dominant brightness patterns explain much of the squared signal, while texture contributes important visual evidence.</p>
+<h2>22. Advantages</h2>
+<p>The same factors support many rank choices. Directly visible changes connect abstract equations to image detail. Explicit storage accounting prevents the common confusion between a lower rank and a smaller encoded file. Local processing makes the demonstration independent of external services.</p>
+<h2>23. Limitations</h2>
+<p>A dense SVD requires roughly O(mn min(m,n)) arithmetic per channel. This limits resolution on modest computers. A common k may allocate directions inefficiently across RGB channels. The sampled recommendation search can miss intermediate matches. Quality scores describe selected pixel metrics, and one synthetic scene cannot establish average performance on natural photographs.</p>
+<h2>24. Real-world applications</h2>
+<p>Low-rank models can approximate structured scientific measurements, separate smooth background patterns from residual detail and compact correlated arrays. The studio is particularly useful for classroom experiments in image representation and numerical methods. Specialized image codecs remain appropriate for ordinary photo delivery.</p>
+<h2>25. Future scope</h2>
+<p>Evaluate a diverse collection of photographs, scanned text and diagrams. Allocate a shared component budget across channels by squared singular value. Compare randomized SVD with the exact method at matched error. Investigate factor quantization while measuring distortion and archive size together.</p>
+<h2>26. Conclusion</h2>
+<p>The number of basis directions controls approximation error. Their storage type controls the byte cost. The Alpine Lake experiment shows that energy, structural fidelity and memory can lead to different choices of k. A defensible choice states which criterion matters, measures it on the intended image and reports the residual error.</p>
+<h2>27. References</h2>
+<ol>
+<li>C. Eckart and G. Young (1936). <a href="https://doi.org/10.1007/BF02288367">The Approximation of One Matrix by Another of Lower Rank</a>. Psychometrika, 1, 211–218.</li>
+<li>E. W. Weisstein. <a href="https://mathworld.wolfram.com/Eckart-YoungTheorem.html">Eckart–Young Theorem</a>. MathWorld, Wolfram Research.</li>
+<li>G. Strang. <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-29-singular-value-decomposition/">Lecture 29, Singular Value Decomposition</a>. MIT OpenCourseWare, 18.06 Linear Algebra, Spring 2010.</li>
+<li>Z. Wang, A. C. Bovik, H. R. Sheikh and E. P. Simoncelli (2004). <a href="https://www.cns.nyu.edu/~lcv/ssim/">Image Quality Assessment, From Error Visibility to Structural Similarity</a>. IEEE Transactions on Image Processing, 13(4), 600–612.</li>
+</ol>
+</main></body></html>

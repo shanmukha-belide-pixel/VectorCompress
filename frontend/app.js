@@ -71,7 +71,9 @@ let I,
   cut = 50,
   waiting = null,
   ack = null,
-  timer;
+  timer,
+  uploadedImage = null,
+  liveUrlPromise = null;
 const isStandaloneWeb =
   parent === window && /^https?:$/.test(location.protocol);
 const standaloneSession = (() => {
@@ -86,39 +88,114 @@ const standaloneSession = (() => {
     return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
   }
 })();
-function dispatchRender(args) {
-  window.dispatchEvent(
-    new MessageEvent("message", {
-      source: window,
-      data: { type: "streamlit:render", args },
-    }),
-  );
+async function fetchWithTimeout(url, options = {}, ms = 25000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+async function ensureLiveUrl() {
+  if (!isStandaloneWeb) return liveURL;
+  if (liveURL) return liveURL;
+  if (!liveUrlPromise) {
+    liveUrlPromise = fetchWithTimeout("/api/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        session_id: standaloneSession,
+        event: { action: "room_host", id: "host-" + Date.now() },
+      }),
+    }, 10000)
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data) => {
+        if (data.live_url) liveURL = data.live_url;
+        return liveURL;
+      })
+      .catch(() => "")
+      .finally(() => {
+        liveUrlPromise = null;
+      });
+  }
+  return liveUrlPromise;
+}
+async function bootWeb() {
+  $("main").innerHTML = "<p>Loading your workspace…</p>";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const pending = window.__vcBoot;
+      window.__vcBoot = null;
+      const args = pending
+        ? await pending
+        : await fetchWithTimeout("/api/init", {}, 20000).then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          });
+      handleRender(args);
+      return;
+    } catch {
+      window.__vcBoot = null;
+    }
+  }
+  $("main").innerHTML =
+    `<section class="card stack" style="max-width:460px;margin:40px auto"><h2>Could not load VectorCompress</h2><p>The connection timed out or dropped. Tap Retry to reload the workspace.</p><button class="primary" onclick="bootWeb()">Retry</button></section>`;
+}
+async function sendWebEvent(ev) {
+  if (ev.action === "upload") uploadedImage = { name: ev.name, data: ev.data };
+  else if (ev.action === "sample") uploadedImage = null;
+  const bodyEvent = I?.imageId ? { imageId: I.imageId, ...ev } : ev;
+  try {
+    let res = await fetchWithTimeout("/api/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: standaloneSession, event: bodyEvent }),
+    });
+    if (res.status === 409 && uploadedImage && ev.action !== "upload") {
+      const reupload = await fetchWithTimeout("/api/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          session_id: standaloneSession,
+          event: { action: "upload", id: "reup-" + Date.now(), ...uploadedImage },
+        }),
+      });
+      if (reupload.ok) {
+        const upArgs = await reupload.json();
+        if (upArgs.info) I = upArgs.info;
+        res = await fetchWithTimeout("/api/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: standaloneSession,
+            event: { ...ev, imageId: I?.imageId },
+          }),
+        });
+      }
+    }
+    if (res.status === 413) {
+      throw new Error("Image exceeds the cloud request limit (~3 MiB). Try a smaller photo.");
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    handleRender(await res.json());
+  } catch (err) {
+    handleRender({
+      live_url: liveURL,
+      reply: {
+        error:
+          err?.message?.includes("cloud request limit")
+            ? err.message
+            : "Could not reach the server. Please try again.",
+      },
+      ack: ev.id,
+    });
+  }
 }
 function post(type, params = {}) {
   if (isStandaloneWeb) {
-    if (type !== "componentReady" && type !== "setComponentValue") return;
-    const ev = type === "setComponentValue" ? params.value : null;
-    fetch("/api/event", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: standaloneSession, event: ev }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then((args) => dispatchRender(args))
-      .catch(() => {
-        if (ev) {
-          dispatchRender({
-            live_url: "",
-            info: I,
-            current: C,
-            reply: { error: "Could not reach the server. Please try again." },
-            ack: ev.id,
-          });
-        }
-      });
+    if (type === "componentReady") bootWeb();
+    else if (type === "setComponentValue") sendWebEvent(params.value);
     return;
   }
   parent.postMessage(
@@ -143,18 +220,20 @@ function send(action, data = {}, message = "Computing…") {
 }
 window.addEventListener("message", (e) => {
   if (e.source !== parent || e.data.type !== "streamlit:render") return;
-  const a = e.data.args;
+  handleRender(e.data.args);
+});
+function handleRender(a) {
   if(a.live_url)liveURL=a.live_url;
   if (a.ack === ack || (waiting && a.ack !== waiting.id)) return;
   ack = a.ack;
   const action = waiting?.action,
-    r = a.reply;
+    r = a.reply || {};
   waiting = null;
   $("#busy").hidden = true;
   document.body.classList.remove("pending");
   if (action==="league") {leagueReply(r);return;}
-  I = a.info;
-  C = a.current;
+  if (a.info) I = a.info;
+  if (a.current) C = a.current;
   if (action === "rank" && queuedRank) {
     const next = queuedRank;
     queuedRank = null;
@@ -213,7 +292,7 @@ window.addEventListener("message", (e) => {
     return download("column-basis-" + channel + ".csv", r.text);
   if (action === "report") return report(r.profile);
   render();
-});
+}
 function toast(t) {
   clearTimeout(timer);
   $("#toast").textContent = t;

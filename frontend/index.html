@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="challenge.css?v=15">
     <link rel="stylesheet" href="alpine.css?v=15">
     <link rel="icon" type="image/svg+xml" href="mark.svg">
+    <script>
+      if (parent === window && /^https?:$/.test(location.protocol)) {
+        window.__vcBoot = fetch("/api/init").then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+      }
+    </script>
     <script src="icons.js?v=15"></script>
   </head>
   <body>
@@ -29,8 +37,8 @@
     <script src="components.js?v=15"></script>
     <script src="explore.js?v=15"></script>
     <script src="exhibition.js?v=15"></script>
-    <script src="challenge.js?v=15"></script>
+    <script src="challenge.js?v=16"></script>
     <script src="proof.js?v=15"></script>
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=16"></script>
   </body>
 </html>

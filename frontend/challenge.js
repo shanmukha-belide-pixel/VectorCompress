@@ -42,9 +42,10 @@ function lobby(name=""){
   dlg.scrollTop=0;
   refreshBoard();
 }
-function openClassroom(access="online"){
+async function openClassroom(access="online"){
   const field=$("#roomCode");
   if(challenge?.phase!=="lobby"||!field?.reportValidity())return;
+  if(!liveURL && typeof ensureLiveUrl==="function") await ensureLiveUrl();
   if(!liveURL){$("#leagueError").textContent="Restart VectorCompress to host a game.";return}
   classCode=field.value;
   challenge.boardRequest?.abort();
@@ -101,6 +102,7 @@ async function refreshBoard(background=false){
   const current=()=>challenge===g&&g.boardRequest===controller&&dlg.open&&
     ["lobby","results"].includes(g.phase)&&!waiting&&(field?.value??code)===code;
   try{
+    if(!liveURL && typeof ensureLiveUrl==="function") await ensureLiveUrl();
     if(!liveURL)throw new Error("No score service");
     const res=await fetch(liveURL+"best?code="+encodeURIComponent(code),{cache:"no-store",signal:controller.signal});
     if(!res.ok)throw new Error("Scores unavailable");
